@@ -27,6 +27,19 @@ jobs:
           cp -a "$ROOT"/. .
           rm -rf extracted
 
+      - name: Fix unnecessary NDK configuration
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          s, n = re.subn(r'(?m)^\s*ndk\s*\{[^{}]*\}\s*\n?', '', s, count=1)
+          if n != 1:
+              raise SystemExit("NDK block tidak ditemukan; periksa build.gradle")
+          p.write_text(s)
+          PY
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
