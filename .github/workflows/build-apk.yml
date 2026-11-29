@@ -1,0 +1,49 @@
+
+name: Build Rega Launcher APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract source ZIP
+        run: |
+          mkdir extracted
+          unzip -q RegaLauncher_v0.1_source.zip -d extracted
+          ROOT=$(find extracted -name settings.gradle -printf '%h\n' | head -n 1)
+          if [ -z "$ROOT" ]; then
+            echo "Project Gradle tidak ditemukan!"
+            exit 1
+          fi
+          cp -a "$ROOT"/. .
+          rm -rf extracted
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rega-Launcher-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
