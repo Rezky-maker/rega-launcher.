@@ -1,4 +1,5 @@
 
+
 name: Build Rega Launcher APK
 
 on:
@@ -18,7 +19,7 @@ jobs:
       - name: Extract source ZIP
         run: |
           mkdir extracted
-          unzip -q RegaLauncher_v0.1_source.zip -d extracted
+          unzip -q RegaLauncher_v0.2_source.zip -d extracted
           ROOT=$(find extracted -name settings.gradle -printf '%h\n' | head -n 1)
           if [ -z "$ROOT" ]; then
             echo "Project Gradle tidak ditemukan!"
