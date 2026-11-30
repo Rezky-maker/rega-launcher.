@@ -1,5 +1,6 @@
 
 
+
 name: Build Rega Launcher APK
 
 on:
@@ -16,30 +17,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract source ZIP
+      - name: Check project structure
         run: |
-          mkdir extracted
-          unzip -q RegaLauncher_v0.2_source.zip -d extracted
-          ROOT=$(find extracted -name settings.gradle -printf '%h\n' | head -n 1)
-          if [ -z "$ROOT" ]; then
-            echo "Project Gradle tidak ditemukan!"
+          ls -la
+          if [ ! -f settings.gradle ]; then
+            echo "settings.gradle tidak ditemukan di root!"
             exit 1
           fi
-          cp -a "$ROOT"/. .
-          rm -rf extracted
-
-      - name: Fix unnecessary NDK configuration
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("app/build.gradle")
-          s = p.read_text()
-          s, n = re.subn(r'(?m)^\s*ndk\s*\{[^{}]*\}\s*\n?', '', s, count=1)
-          if n != 1:
-              raise SystemExit("NDK block tidak ditemukan; periksa build.gradle")
-          p.write_text(s)
-          PY
+          if [ ! -f app/build.gradle ]; then
+            echo "app/build.gradle tidak ditemukan!"
+            exit 1
+          fi
 
       - name: Set up Java
         uses: actions/setup-java@v4
